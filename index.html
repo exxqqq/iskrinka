@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Искринка — Ночь в Фонарном лесу</title>
+  <meta name="description" content="Искринка — небольшая 2D-аркада о светлячке, который зажигает ночной лес: собирай искры, уворачивайся от теней, держи комбо.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23051218'/%3E%3Cpath d='M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z' fill='%23ffd76a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <main id="stage" aria-label="Игра «Искринка»">
+      <canvas id="game" width="960" height="600" aria-label="Игровое поле"></canvas>
+
+      <!-- Внутриигровой интерфейс -->
+      <div id="hud" class="hud is-hidden">
+        <div class="hud-top">
+          <div class="hud-left">
+            <div class="hearts" id="hearts" title="Огонь Искринки (жизни)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20.8c-.3 0-.6-.1-.8-.3C10.5 19.9 3.5 15.4 3.5 9.1 3.5 6.1 5.8 3.9 8.6 3.9c1.5 0 2.8.7 3.4 1.8.6-1.1 1.9-1.8 3.4-1.8 2.8 0 5.1 2.2 5.1 5.2 0 6.3-7 10.8-7.7 11.4-.2.2-.5.3-.8.3z"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20.8c-.3 0-.6-.1-.8-.3C10.5 19.9 3.5 15.4 3.5 9.1 3.5 6.1 5.8 3.9 8.6 3.9c1.5 0 2.8.7 3.4 1.8.6-1.1 1.9-1.8 3.4-1.8 2.8 0 5.1 2.2 5.1 5.2 0 6.3-7 10.8-7.7 11.4-.2.2-.5.3-.8.3z"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20.8c-.3 0-.6-.1-.8-.3C10.5 19.9 3.5 15.4 3.5 9.1 3.5 6.1 5.8 3.9 8.6 3.9c1.5 0 2.8.7 3.4 1.8.6-1.1 1.9-1.8 3.4-1.8 2.8 0 5.1 2.2 5.1 5.2 0 6.3-7 10.8-7.7 11.4-.2.2-.5.3-.8.3z"/></svg>
+            </div>
+            <div class="chip score-chip">
+              <svg class="chip-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
+              <span class="chip-label">Очки</span>
+              <strong id="score" class="chip-value">0</strong>
+            </div>
+          </div>
+
+          <div class="hud-center">
+            <div class="light-panel" title="Собери 16 искр, чтобы зажечь лес">
+              <div class="light-head"><span>Свет леса</span><strong id="lightText">0 / 16</strong></div>
+              <div class="light-bar"><div id="lightFill" class="light-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div class="timer chip" id="timerBox" title="До рассвета">
+              <div class="timer-row">
+                <svg class="chip-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm-.9 2.2h1.8V12l3.3 2-1 1.6-4.1-2.4V7.2z"/></svg>
+                <span class="chip-label">Рассвет</span>
+                <strong id="timerText" class="chip-value">01:15</strong>
+              </div>
+              <div class="timer-bar"><div id="timerFill" class="timer-fill"></div></div>
+            </div>
+            <div class="hud-buttons">
+              <button id="btnSound" class="icon-btn" type="button" title="Звук (M)" aria-label="Звук" aria-pressed="false">
+                <svg class="icon sound-on" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <svg class="icon sound-off" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </button>
+              <button id="btnPause" class="icon-btn" type="button" title="Пауза (P)" aria-label="Пауза">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="dash chip" id="dashBox" title="Рывок сквозь тени. Перезаряжается со временем">
+            <span class="chip-label">Рывок</span>
+            <div class="dash-bar"><div id="dashFill" class="dash-fill"></div></div>
+            <kbd>Пробел</kbd>
+          </div>
+          <div class="hint" id="hint">WASD / стрелки — движение · Пробел — рывок · P — пауза</div>
+        </div>
+
+        <div class="combo" id="comboBadge" aria-live="polite">×2</div>
+      </div>
+
+      <!-- Экраны меню, паузы и завершения игры -->
+      <div id="screens">
+        <section id="screen-menu" class="screen screen--menu is-hidden" aria-label="Главное меню">
+          <div class="dialog menu-card">
+            <p class="eyebrow">2D-аркада · учебный проект</p>
+            <h1 class="game-title">Искринка</h1>
+            <p class="game-sub">Ночь в Фонарном лесу</p>
+            <p class="lead">Ты — маленькая искра, родившаяся в глубине ночного леса. Собери светящиеся искры, зажги Фонарный лес до рассвета и не дай теням погасить твой огонь.</p>
+            <ul class="howto">
+              <li><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>стрелки</kbd></span><span>Движение</span></li>
+              <li><span class="keys"><kbd>Пробел</kbd> / <kbd>Shift</kbd></span><span>Рывок сквозь тени</span></li>
+              <li><span class="keys"><kbd>P</kbd> / <kbd>Esc</kbd></span><span>Пауза</span></li>
+              <li><span class="keys"><kbd>M</kbd></span><span>Звук вкл/выкл</span></li>
+            </ul>
+            <div class="menu-actions">
+              <button id="btnPlay" class="btn btn-primary" type="button">Начать игру</button>
+            </div>
+            <p class="best-line">Лучший результат: <strong id="menuBest">—</strong></p>
+          </div>
+        </section>
+
+        <section id="screen-pause" class="screen is-hidden" aria-label="Пауза">
+          <div class="dialog">
+            <p class="eyebrow">Пауза</p>
+            <h2>Лес замер…</h2>
+            <p class="muted">Отдохни немного — Искринка всё ещё горит.</p>
+            <div class="dialog-actions">
+              <button id="btnResume" class="btn btn-primary" type="button">Продолжить</button>
+              <button id="btnRestartPause" class="btn" type="button">Начать заново</button>
+              <button id="btnMenuPause" class="btn btn-ghost" type="button">В меню</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="screen-over" class="screen is-hidden" aria-label="Итоги игры">
+          <div class="dialog" id="overDialog">
+            <p class="eyebrow" id="overEyebrow">Итог</p>
+            <h2 id="overTitle">Рассвет!</h2>
+            <p class="muted" id="overText"></p>
+            <div class="stats">
+              <div class="stat"><span>Очки</span><strong id="statScore">0</strong></div>
+              <div class="stat"><span>Искры</span><strong id="statSparks">0 / 16</strong></div>
+              <div class="stat"><span>Время</span><strong id="statTime">0 с</strong></div>
+              <div class="stat"><span>Сердца</span><strong id="statHearts">0 / 3</strong></div>
+            </div>
+            <p id="overBonus" class="bonus is-hidden"></p>
+            <p class="best-line">Лучший результат: <strong id="overBest">0</strong><span id="recordBadge" class="badge is-hidden">Новый рекорд!</span></p>
+            <div class="dialog-actions">
+              <button id="btnAgain" class="btn btn-primary" type="button">Играть снова</button>
+              <button id="btnMenuOver" class="btn btn-ghost" type="button">В меню</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <noscript>Для игры «Искринка» нужен включённый JavaScript.</noscript>
+  <script src="js/game.js"></script>
+</body>
+</html>
